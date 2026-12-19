@@ -2,6 +2,7 @@ from __future__ import annotations
 from sympy.core import (Function, Pow, sympify, Expr)
 from sympy.core.relational import Relational
 from sympy.core.singleton import S
+from sympy.matrices.matrixbase import MatrixBase
 from sympy.polys import Poly, decompose
 from sympy.utilities.misc import func_name
 from sympy.functions.elementary.miscellaneous import Min, Max
@@ -72,6 +73,9 @@ def decompogen(f, symbol):
         if d[0] == symbol:
             return [f]
         return [f.func(*args)] + d0
+
+    if isinstance(f, MatrixBase):
+        return [f]
 
     # ===== Convert to Polynomial ===== #
     fp = Poly(f)

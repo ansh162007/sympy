@@ -29,6 +29,7 @@ from sympy.sets.sets import Interval
 from sympy.solvers.solvers import solve
 from sympy.testing.pytest import raises, slow
 from sympy.utilities.lambdify import lambdify
+from sympy.matrices.immutable import ImmutableMatrix
 
 a, b, c, d, x, y = symbols('a:d, x, y')
 z = symbols('z', nonzero=True)
@@ -1640,3 +1641,11 @@ def test_piecewise__eval_is_meromorphic():
     assert f.is_meromorphic(x, 2) == True
     assert f.is_meromorphic(x, Symbol('a')) is None
     assert f.is_meromorphic(x, Symbol('a', real=True)) is None
+
+
+def test_piecewise_matrix_condition():
+    # Issue 31845
+    f = Function('f', real=True)
+    cond = f(ImmutableMatrix([x])) >= 0
+    inner = Piecewise((1, cond), (0, True))
+    assert Piecewise((0, inner > 0), (1, True)) == Piecewise((0, cond), (1, True))
