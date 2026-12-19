@@ -6,6 +6,8 @@ from sympy.functions.elementary.exponential import exp
 from sympy.functions.elementary.miscellaneous import sqrt, Max
 from sympy.functions.elementary.trigonometric import (cos, sin)
 from sympy.testing.pytest import XFAIL, raises
+from sympy.core.function import Function
+from sympy.matrices.immutable import ImmutableMatrix, ImmutableSparseMatrix
 
 x, y = symbols('x y')
 
@@ -58,3 +60,12 @@ def test_compogen():
     assert compogen([x**2 + 2*x + 1, x**2], x) == x**4 + 2*x**2 + 1
     # the result is in unsimplified form
     assert compogen([x**2 - x - 1, x**2 + x], x) == -x**2 - x + (x**2 + x)**2 - 1
+
+
+def test_decompogen_matrix():
+    # Issue 31845
+    f = Function('f', real=True)
+
+    for m in (ImmutableMatrix([x]), ImmutableSparseMatrix([[0, x], [1, 0]])):
+        assert decompogen(m, x) == [m]
+        assert compogen(decompogen(f(m), x), x) == f(m)
