@@ -219,6 +219,11 @@ def test_diff():
     assert hankel1(n, z).diff(z) == hankel1(n - 1, z)/2 - hankel1(n + 1, z)/2
     assert hankel2(n, z).diff(z) == hankel2(n - 1, z)/2 - hankel2(n + 1, z)/2
 
+def test_besseli_rewrite_integer_order():
+    # Issue 23548
+    expr = besseli(1, 2)
+    assert expr.rewrite(bessely) == expr
+
 
 def test_rewrite():
     assert besselj(n, z).rewrite(jn) == sqrt(2*z/pi)*jn(n - S.Half, z)
